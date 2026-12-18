@@ -1,0 +1,52 @@
+[package]
+name    = "note-college"
+version = "0.1.0"
+edition = "2021"
+authors = ["Note College Dev"]
+description = "Aplikasi catatan untuk mahasiswa berbasis Rust + Dioxus"
+
+# ─── Dependencies ────────────────────────────────────────────────────────────
+
+[dependencies]
+# UI & Routing
+dioxus        = { version = "0.5", features = ["mobile"] }
+dioxus-router = "0.5"
+
+# Async Runtime
+tokio = { version = "1", features = ["full"] }
+
+# Database
+rusqlite = { version = "0.31", features = ["bundled"] }
+
+# Serialisasi
+serde      = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Waktu & Tanggal
+chrono = { version = "0.4", features = ["serde"] }
+
+# Markdown Parser
+pulldown-cmark = "0.11"
+
+# UUID untuk ID unik
+uuid = { version = "1", features = ["v4"] }
+
+# Logging
+log      = "0.4"
+env_logger = "0.11"
+
+# Error Handling
+thiserror = "1"
+anyhow    = "1"
+
+# ─── Build Profiles ──────────────────────────────────────────────────────────
+
+[profile.dev]
+opt-level = 0
+debug     = true
+
+[profile.release]
+opt-level = 3
+lto       = true
+strip     = true
+codegen-units = 1

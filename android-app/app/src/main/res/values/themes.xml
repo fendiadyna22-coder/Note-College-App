@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base theme: hides default ActionBar, Compose handles its own bars -->
+    <style name="Theme.NoteCollege" parent="Theme.Material3.DayNight.NoActionBar" />
+
+    <!-- Splash theme: gunakan SplashScreen API -->
+    <style name="Theme.NoteCollege.Splash" parent="Theme.NoteCollege">
+        <item name="android:windowSplashScreenBackground">#4F46E5</item>
+        <item name="postSplashScreenTheme">@style/Theme.NoteCollege</item>
+    </style>
+</resources>
