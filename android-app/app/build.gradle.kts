@@ -75,6 +75,11 @@ dependencies {
     // Coroutines
     implementation(libs.coroutines.android)
 
+    // WorkManager (background alarm scheduling)
+    implementation(libs.work.runtime)
+    implementation(libs.hilt.work)
+    ksp(libs.hilt.work.compiler)
+
     // Markdown
     implementation(libs.markwon.core)
     implementation(libs.markwon.syntax)

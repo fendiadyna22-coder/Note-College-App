@@ -10,7 +10,6 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -22,6 +21,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.notecollege.app.data.model.Note
+import com.notecollege.app.ui.components.DeadlinePicker
 import com.notecollege.app.ui.theme.PoppinsFamily
 import com.notecollege.app.ui.theme.Primary
 import com.notecollege.app.viewmodel.NoteViewModel
@@ -35,46 +35,40 @@ fun NoteEditorScreen(
 ) {
     var title    by remember { mutableStateOf("") }
     var content  by remember { mutableStateOf("") }
-    var isDirty  by remember { mutableStateOf(false) }
+    var deadline by remember { mutableStateOf<Long?>(null) }
     var original by remember { mutableStateOf<Note?>(null) }
 
-    val titleFocus   = remember { FocusRequester() }
-    val contentFocus = remember { FocusRequester() }
+    val titleFocus = remember { FocusRequester() }
 
-    // Load note kalau edit mode
+    // Load catatan jika edit mode
     LaunchedEffect(noteId) {
         if (noteId != null) {
             vm.getNoteById(noteId)?.let { note ->
                 title    = note.title
                 content  = note.content
+                deadline = note.deadline
                 original = note
             }
         }
     }
 
-    // Helper: sisipkan snippet ke konten
-    fun insertSnippet(snippet: String) {
-        content += snippet
-        isDirty  = true
-    }
+    fun insertSnippet(snippet: String) { content += snippet }
 
-    // Simpan ke DB
     fun save() {
         if (title.isBlank()) return
         val note = (original ?: Note(title = title)).copy(
-            title   = title.trim(),
-            content = content,
+            title    = title.trim(),
+            content  = content,
+            deadline = deadline,
         )
-        vm.saveNote(note)
+        vm.saveNote(note)       // ViewModel otomatis schedule/cancel alarm
         navController.navigateUp()
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {
-                    Text(if (noteId != null) "Edit Catatan" else "Catatan Baru")
-                },
+                title = { Text(if (noteId != null) "Edit Catatan" else "Catatan Baru") },
                 navigationIcon = {
                     IconButton(onClick = { navController.navigateUp() }) {
                         Icon(Icons.Outlined.ArrowBack, "Kembali")
@@ -94,12 +88,13 @@ fun NoteEditorScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
 
             // ── Input judul ───────────────────────────────────────────────────
             BasicTextField(
                 value         = title,
-                onValueChange = { title = it; isDirty = true },
+                onValueChange = { title = it },
                 textStyle     = TextStyle(
                     fontFamily = PoppinsFamily,
                     fontSize   = 20.sp,
@@ -128,7 +123,18 @@ fun NoteEditorScreen(
             )
 
             HorizontalDivider()
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
+
+            // ── Deadline picker ───────────────────────────────────────────────
+            DeadlinePicker(
+                deadlineMs = deadline,
+                onSet      = { deadline = it },
+                onClear    = { deadline = null },
+            )
+
+            Spacer(Modifier.height(10.dp))
+            HorizontalDivider()
+            Spacer(Modifier.height(6.dp))
 
             // ── Toolbar format ────────────────────────────────────────────────
             EditorToolbar(onInsert = ::insertSnippet)
@@ -139,7 +145,7 @@ fun NoteEditorScreen(
             // ── Area konten ───────────────────────────────────────────────────
             BasicTextField(
                 value         = content,
-                onValueChange = { content = it; isDirty = true },
+                onValueChange = { content = it },
                 textStyle     = TextStyle(
                     fontSize   = 14.sp,
                     lineHeight = 22.sp,
@@ -148,8 +154,7 @@ fun NoteEditorScreen(
                 cursorBrush   = SolidColor(Primary),
                 modifier      = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .focusRequester(contentFocus),
+                    .verticalScroll(rememberScrollState()),
                 decorationBox = { inner ->
                     if (content.isEmpty()) {
                         Text(
